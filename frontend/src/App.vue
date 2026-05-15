@@ -1,6 +1,6 @@
 <template>
   <v-sheet
-    v-for="(message, index) in chatHistories"
+    v-for="(message, index) in store.data.chatHistories"
     :key="index"
     class="my-2 d-flex"
     :style="{ position: 'relative' }"
@@ -39,14 +39,14 @@
 
 <div class="bottom-actions">
   <v-btn
-    v-if="!isStartedChat"
-    :disabled="isLoading"
+    v-if="!store.data.isStartedChat"
+    :disabled="store.data.isStartingChat"
     class="chat-btn"
     size="x-large"
     color="primary"
     @click="startChat"
   >
-    {{ isLoading ? "接続中..." : "会話開始" }}
+    {{ store.data.isStartingChat ? "接続中..." : "新しい会話を開始" }}
   </v-btn>
 
   <v-btn
@@ -54,7 +54,7 @@
     class="chat-btn"
     size="x-large"
     color="grey"
-    @click="openaiAgentStore.actions.stopChat"
+    @click="store.actions.resetChat"
   >
     会話終了
   </v-btn>
@@ -62,10 +62,11 @@
   <v-btn
     class="summary-btn"
     size="x-large"
-    :color="chatHistories.length > 0 ? 'primary' : 'grey'"
+    :color="store.data.chatHistories.length > 0 ? 'primary' : 'grey'"
+    :disabled="store.data.chatHistories.length === 0"
     @click="summarize"
   >
-    要約
+    {{store.data.isSummarizing ? '...' : '要約'}}
   </v-btn>
 </div>
 
@@ -110,31 +111,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from "vue";
+import { onUnmounted, ref } from "vue";
 import { useOpenaiAgentStore } from "./openai-agent";
 
-const openaiAgentStore = useOpenaiAgentStore();
-const isLoading = computed(() => openaiAgentStore.data.isLoading);
-const isStartedChat = computed(() => openaiAgentStore.data.isStartedChat);
-const chatHistories = computed(() => openaiAgentStore.data.chatHistories)
+const store = useOpenaiAgentStore();
 
 const startChat = async () => {
-  const clientSecretResponse = await openaiAgentStore.actions.getClientSecret();
-  console.log(clientSecretResponse);
-  if (!clientSecretResponse.data.success) {
-    alert(clientSecretResponse.data.message);
-    return;
+  const response = await store.actions.startChat();
+  if(!response.success){
+    alert(response.message);
   }
-
-  await openaiAgentStore.actions.startChat({
-    clientSecret: clientSecretResponse.data.data.value,
-  });
 };
 
 const summary = ref<string|null>(null)
 const isOpenSummary = ref(false)
 const summarize = async() => {
-  const response = await openaiAgentStore.actions.summarize();
+  const response = await store.actions.summarize();
   if(!response.success){
     alert(response.message);
     return;
@@ -154,7 +146,7 @@ const copyToClipboard = async () => {
 }
 
 onUnmounted(() => {
-  openaiAgentStore.actions.stopChat();
+  store.actions.resetChat();
 });
 </script>
 

@@ -20,8 +20,6 @@ export class GetClientSecretsUsecase {
                 }
             });
 
-            console.log("client_secret: ", clientSecret);
-
             return {
                 success: true,
                 message: "シークレットキー取得に成功しました。",
