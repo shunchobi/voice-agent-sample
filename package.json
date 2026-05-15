@@ -2,5 +2,13 @@
   "name": "voice-agents",
   "version": "1.0.0",
   "main": "index.js",
-  "license": "MIT"
+  "license": "MIT",
+  "private": true,
+  "workspaces":[
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "yarn workspace backend dev & yarn workspace frontend dev"
+  }
 }

@@ -1,2 +1,6 @@
 [tools]
 node = "26"
+
+[tasks.up]
+description='Run App'
+run='yarn dev'
