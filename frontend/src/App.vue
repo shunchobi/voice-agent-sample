@@ -29,7 +29,9 @@ const startChat = async() => {
     return;
   }
 
-  await openaiAgentStore.actions.startChat(clientSecretResponse.data.data.value);  
+  await openaiAgentStore.actions.startChat({
+    clientSecret: clientSecretResponse.data.data.value, 
+  });  
 }
 
 onUnmounted(() => {
