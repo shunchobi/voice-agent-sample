@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onUnmounted } from "vue";
 import { useOpenaiAgentStore } from "./openai-agent";
 
 const openaiAgentStore = useOpenaiAgentStore()
@@ -31,5 +31,9 @@ const startChat = async() => {
 
   await openaiAgentStore.actions.startChat(clientSecretResponse.data.data.value);  
 }
+
+onUnmounted(() => {
+  openaiAgentStore.actions.stopChat()
+})
 
 </script>
