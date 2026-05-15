@@ -1,7 +1,7 @@
 import Fastify from 'fastify'
 import fastifyStatic from '@fastify/static'
 import path from 'path'
-import routes from '../routes/routes'
+import routes from './routes/routes'
 
 const app = Fastify()
 const PORT = Number(process.env.PORT) || 3000

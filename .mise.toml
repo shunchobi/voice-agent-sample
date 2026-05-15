@@ -4,3 +4,16 @@ node = "26"
 [tasks.up]
 description='Run App'
 run='yarn dev'
+
+[tasks.lunch-deploy]
+run = [
+    'fly launch',
+    'fly deploy',
+    'fly open',
+]
+
+[tasks.deploy]
+run = [
+'fly deploy',
+'fly open',
+]
