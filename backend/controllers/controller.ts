@@ -5,7 +5,8 @@ import { GetClientSecretsRequest } from '../usecases/get-client-secrets-usecase/
 export const controller = {
     getSession: async(fastifyRequest: FastifyRequest, reply: FastifyReply) => {
         const request = new GetClientSecretsRequest();
-        const result = await GetClientSecretsUsecase.executeAsync(request)
+        const usecase = new GetClientSecretsUsecase();
+        const result = await usecase.executeAsync(request)
         reply.code(200).send(result);
     }
 }
