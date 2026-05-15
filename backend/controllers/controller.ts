@@ -1,0 +1,11 @@
+import {FastifyRequest, FastifyReply} from 'fastify'
+import { GetClientSecretsUsecase } from '../usecases/get-client-secrets-usecase/GetClientSecretsUsecase';
+import { GetClientSecretsRequest } from '../usecases/get-client-secrets-usecase/GetClientSecretsRequest';
+
+export const controller = {
+    getSession: async(fastifyRequest: FastifyRequest, reply: FastifyReply) => {
+        const request = new GetClientSecretsRequest();
+        const result = await GetClientSecretsUsecase.executeAsync(request)
+        reply.code(200).send(result);
+    }
+}
