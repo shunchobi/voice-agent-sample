@@ -1,18 +1,35 @@
 <template>
-  <button @click="fetchTest">call api test</button>
+  <div style="margin-bottom: 1rem">
+    <button v-if="!isStartedChat" @click="startChat" :disabled="isLoading">
+      {{ isLoading ? "接続中..." : "マイクON・会話開始" }}
+    </button>
+    <button v-else @click="openaiAgentStore.actions.stopChat">会話終了</button>
+  </div>
+
+  <div>
+    <div v-for="chatHistory in openaiAgentStore.data.chatHistories">
+      {{ chatHistory.role }}: {{ chatHistory.text }} <br>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-import axios, { AxiosError } from "axios";
+import { computed } from "vue";
+import { useOpenaiAgentStore } from "./openai-agent";
 
-const fetchTest = async () => {
-  try {
-    const response = await axios.get("/api/client-secrets");
-    console.log('api call result: ',response)
-  } catch (error) {
-    if (error instanceof AxiosError) {
+const openaiAgentStore = useOpenaiAgentStore()
+const isLoading = computed(() => openaiAgentStore.data.isLoading)
+const isStartedChat = computed(() => openaiAgentStore.data.isStartedChat)
 
-    }
+const startChat = async() => {
+  const clientSecretResponse = await openaiAgentStore.actions.getClientSecret()
+  console.log(clientSecretResponse)
+  if(!clientSecretResponse.data.success){
+    console.error(clientSecretResponse.data.message)
+    return;
   }
-};
+
+  await openaiAgentStore.actions.startChat(clientSecretResponse.data.data.value);  
+}
+
 </script>
