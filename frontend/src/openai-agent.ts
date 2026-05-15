@@ -1,5 +1,5 @@
 import { RealtimeAgent, RealtimeSession, type RealtimeItem } from '@openai/agents/realtime';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import searchFAQ from './knowledge-base/knowledge-faq';
@@ -57,11 +57,32 @@ export const useOpenaiAgentStore = defineStore('openai-agent', () => {
         return response;
     }
 
+    type SummarizeResult = { success: boolean, message: string, text: string | null }
+    const summarize = async (): Promise<SummarizeResult> => {
+        try {
+            const message = chatHistories.value.map((t) => `${t.role === "user" ? "あなた" : "AI"}: ${t.text}`).join("\n");
+            const response = await axios.post("/api/summarize", {message});
+            console.log("response: ", response, response.data.data.value)
+            return {
+                success: true,
+                message: response.data.message,
+                text: response.data.data.value,
+            }
+        } catch (error: any) {
+            return {
+                success: true,
+                message: error.message || "要約に失敗しました。",
+                text: null,
+            }
+        }
+    };
+
     return {
         actions: {
             getClientSecret,
             startChat,
             stopChat,
+            summarize,
         },
         data: {
             isLoading,
